@@ -1,0 +1,89 @@
+# Declarative EXL3 PTQ + QAD campaign for Qwen3.8-Flash-Next (2.0 bpw target)
+# Replace placeholder paths with local paths before launching GPU stages.
+name: qwen38-2bpw
+adapter: qwen38
+teacher_dir: /path/to/models/Qwen3.8-Flash-Next
+work_dir: /path/to/work/qwen38-2bpw
+devices:
+  - cuda:0
+  - cuda:1
+
+data:
+  target_tokens: 25000000
+  eidocal_active_tokens: 1100000
+  seq_len: 4096
+  source_weights:
+    opd: 0.50
+    canonical: 0.37
+    prose: 0.13
+
+cache:
+  seq_len: 4096
+  eval_seq_len: 4096
+  eval_pack_mode: intact
+  topk: 128
+  router_topk: 16
+  router_stride: 8
+  pass_seqs: 768
+  pass_group_size: 2
+  shard_seqs: 16
+  micro_batch_size: 4
+  pinned_slab_gib: 6.0
+
+mckp:
+  enabled: true
+  target_bpw: 2.0
+  prob_power: 0.30
+  min_rate_idx: 1
+  uniform_rate_idx: 3
+  protect_boundaries: true
+  dense_bits: 16
+  head_bits: 16
+
+ptq:
+  dead_pair_zeroing: false
+  refit_scale_guard_ratio: 8.0
+
+qad:
+  total_steps: 180
+  warmup_steps: 10
+  wave2_start_step: 30
+  wave2_warmup_steps: 6
+  global_batch_tokens: 131072
+  suh_lr: 1.0e-5
+  svh_lr: 2.5e-4
+  dense_bf16_lr: 5.0e-6
+  norms_lr: 3.0e-6
+  router_lr: 2.0e-6
+  decay_lr: 1.0e-6
+  prompt_loss_weight: 1.0
+  router_kl_weight: 0.02
+  max_grad_norm_per_family: 0.5
+  use_fp8_optimizer: true
+
+serve_bundle:
+  dense_bits: 5.0
+  head_bits: 5.0
+  keep_lm_head_bf16: false
+  cal_seqs: 64
+  transplant_mtp: true
+
+eval:
+  ood_domains:
+    - code
+    - reasoning
+    - tool_use
+    - prose
+  gpqa_items: 24
+  long_context_seq_len: 8192
+  max_serving_delta_nats: 0.01
+
+ops:
+  gpu_fence:
+    enabled: false
+    max_used_mib: 2048
+  dashboard:
+    enabled: false
+    slug: qwen38-2bpw
+    ingest_url_env: QAD_INGEST_URL
+    token_env: QAD_INGEST_TOKEN

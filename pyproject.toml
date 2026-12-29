@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "exl3-qad"
+version = "0.1.0"
+description = "Unified, model-agnostic EXL3 Post-Training Quantization (PTQ) and Quantization-Aware Distillation (QAD) pipeline"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.4",
+    "safetensors>=0.4",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+hf = [
+    "transformers>=4.45",
+    "huggingface-hub>=0.25",
+    "datasets>=3.0",
+]
+
+[project.scripts]
+exl3-qad = "exl3_qad.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/exl3_qad"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
