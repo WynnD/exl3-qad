@@ -123,6 +123,18 @@ Example campaign configs live in [`configs/`](configs/):
 
 ---
 
+## Verified Campaign Results
+
+End-to-end `Qwen3.8-Flash-Next` (512-expert MoE, 48 layers) progression evaluated under identical serving (`flare` SM120 FP8 KV, single RTX PRO 6000) and IEEE-754 FP64 KLD gates:
+
+| Build | GPQA Diamond (198) | Bio / Chem / Phys | GPQA FP64 `asst_kld` | Estonia (30) | LAVD (10) | GPQA `hit max_tokens` |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| V1 (`1.28 bpw` MCKP) | `82.32%` (`163/198`) | `78.9%` / `76.3%` / `89.5%` | `0.09914` | `30/30` | `6 exact / 4 near` | `21` |
+| V2 (`1.32 bpw` QAD) | `85.86%` (`170/198`) | `68.4%` / `80.6%` / `95.3%` | `0.06320` | `30/30` | `8 exact / 2 near` | `19` |
+| **V3 (`2.00 bpw` OPD+QAD)** | **`90.91%` (`180/198`)** | **`78.9%` / `89.2%` / `95.3%`** | **`0.02506`** | **`30/30`** | **`9 exact / 1 near`** | **`1`** |
+
+---
+
 ## Operational Utilities (`exl3_qad.ops`)
 
 - **GPU Proxy Fence (`GPUFence`)**: Context manager that backs up a local inference proxy config (such as `llama-swap`), reloads the proxy with an empty config via `SIGHUP`, verifies GPU VRAM is below threshold before running GPU stages, and restores the original config + optional warmup request on normal exit or `SIGINT`/`SIGTERM`.
